@@ -27,6 +27,8 @@
     <string name="apps_empty">No apps match.</string>
     <string name="apps_load_failed">Couldn\'t load apps: %s</string>
 
+    <string name="lock_on_launch">Require password to open</string>
+    <string name="lock_on_launch_body">Nothing is shown until the password is entered. Lock also closes AppLock.</string>
     <string name="btn_change_password">Change password</string>
     <string name="btn_remove">Remove AppLock</string>
     <string name="remove_body">Unhides and unsuspends every app, lifts all restrictions, gives up device owner, then asks to uninstall AppLock.</string>

@@ -58,6 +58,7 @@ public class MainActivity extends Activity implements AppAdapter.Toggler {
     private int pkgSeq = -1;
     private boolean loading;
     private int appliedTheme;
+    private boolean gateShowing;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -112,6 +113,7 @@ public class MainActivity extends Activity implements AppAdapter.Toggler {
             @Override public void onClick(View v) {
                 if (PasswordDialogs.unlocked) {
                     PasswordDialogs.unlocked = false;
+                    if (SettingsActivity.lockOnLaunch(MainActivity.this)) { finishAndRemoveTask(); return; }
                     refreshLockState();
                 } else {
                     PasswordDialogs.unlock(MainActivity.this, new Runnable() {
@@ -174,6 +176,7 @@ public class MainActivity extends Activity implements AppAdapter.Toggler {
     protected void onResume() {
         super.onResume();
         if (appliedTheme != ThemeHelper.getMode(this)) { recreate(); return; }
+        if (SettingsActivity.lockOnLaunch(this) && !PasswordDialogs.unlocked) showGate();
         owner = Policy.isOwner(this);
         if (owner) Policy.applyBaseline(this);
         notOwnerCard.setVisibility(owner ? View.GONE : View.VISIBLE);
@@ -191,6 +194,24 @@ public class MainActivity extends Activity implements AppAdapter.Toggler {
     }
 
     // ---- lock state ----
+
+    /** Hides the whole screen behind the unlock dialog. Cancelling it closes the app. */
+    private void showGate() {
+        final View content = findViewById(android.R.id.content);
+        content.setVisibility(View.INVISIBLE);
+        // onResume runs again if the user leaves and comes back with the dialog still up
+        if (gateShowing) return;
+        gateShowing = true;
+        PasswordDialogs.unlock(this, new Runnable() {
+            @Override public void run() {
+                gateShowing = false;
+                content.setVisibility(View.VISIBLE);
+                refreshLockState();
+            }
+        }, new Runnable() {
+            @Override public void run() { finish(); }
+        });
+    }
 
     private void refreshLockState() {
         boolean editable = owner && PasswordDialogs.unlocked;

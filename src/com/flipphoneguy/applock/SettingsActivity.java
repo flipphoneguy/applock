@@ -22,12 +22,18 @@ public class SettingsActivity extends Activity {
     private static final int REQUEST_PICK_APK = 1;
     private static final String PREFS = "settings";
     private static final String KEY_CHECK_ON_LAUNCH = "check_on_launch";
+    private static final String KEY_LOCK_ON_LAUNCH = "lock_on_launch";
 
     private Button changePwBtn, removeBtn;
+    private Switch lockOnLaunchSwitch;
     private View[] focusOrder;
 
     static boolean checkOnLaunch(Context c) {
         return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_CHECK_ON_LAUNCH, true);
+    }
+
+    static boolean lockOnLaunch(Context c) {
+        return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_LOCK_ON_LAUNCH, false);
     }
 
     @Override
@@ -78,6 +84,14 @@ public class SettingsActivity extends Activity {
             @Override public void onClick(View v) { openUrl("https://github.com/" + BuildConfig.REPO); }
         });
 
+        lockOnLaunchSwitch = (Switch) findViewById(R.id.switch_lock_on_launch);
+        lockOnLaunchSwitch.setChecked(lockOnLaunch(this));
+        lockOnLaunchSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton b, boolean on) {
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_LOCK_ON_LAUNCH, on).apply();
+            }
+        });
+
         changePwBtn = (Button) findViewById(R.id.btn_change_password);
         removeBtn = (Button) findViewById(R.id.btn_remove);
         changePwBtn.setOnClickListener(new View.OnClickListener() {
@@ -93,7 +107,7 @@ public class SettingsActivity extends Activity {
 
         int[] order = { R.id.btn_back, R.id.btn_theme, R.id.switch_check_on_launch, R.id.btn_check_update,
                 R.id.btn_update_file, R.id.btn_github_profile, R.id.btn_app_repo,
-                R.id.btn_change_password, R.id.btn_remove };
+                R.id.switch_lock_on_launch, R.id.btn_change_password, R.id.btn_remove };
         focusOrder = new View[order.length];
         for (int i = 0; i < order.length; i++) focusOrder[i] = findViewById(order[i]);
     }
@@ -130,6 +144,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void refreshLockState() {
+        lockOnLaunchSwitch.setEnabled(PasswordDialogs.unlocked);
         changePwBtn.setEnabled(PasswordDialogs.unlocked);
         removeBtn.setEnabled(PasswordDialogs.unlocked && Policy.isOwner(this));
     }

@@ -39,7 +39,8 @@ final class Password {
         SharedPreferences p = prefs(c);
         String salt = p.getString("salt", null);
         String stored = p.getString("hash", null);
-        if (salt == null || stored == null) return false;
+        // PBKDF2 throws on an empty password
+        if (salt == null || stored == null || pw.isEmpty()) return false;
         byte[] actual = hash(pw, Base64.decode(salt, Base64.NO_WRAP));
         return MessageDigest.isEqual(actual, Base64.decode(stored, Base64.NO_WRAP));
     }

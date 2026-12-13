@@ -9,6 +9,7 @@ AppLock uses Android's built-in device owner controls. Nothing runs in the backg
 ## Features
 
 *   **Password lock**: Tap **Unlock** and enter the password to make changes. It stays unlocked until you tap **Lock** or the app is closed (swiped away from recents or the device restarts). While locked, everything is visible but greyed out. Passwords are only ever shown as dots unless you tick **Show password**.
+*   **Require password to open**: An optional setting that shows nothing until the password is entered, every time AppLock is opened while locked. With it on, **Lock** also closes the app.
 *   **Allow installing apps**: One switch that blocks all app installs and updates, including the Play Store.
 *   **Suspend**: Greys out an app's icon. Opening it shows a "blocked" message.
 *   **Hide**: Removes an app completely, including from Settings. Its data is kept, and it comes back exactly as it was when unhidden. Hidden apps always stay in AppLock's list so they can be unhidden.

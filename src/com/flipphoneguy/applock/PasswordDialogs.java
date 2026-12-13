@@ -30,9 +30,14 @@ final class PasswordDialogs {
     private PasswordDialogs() {}
 
     /** Asks for the password (or to set one if there is none) and runs onUnlocked on success. */
-    static void unlock(final Activity a, final Runnable onUnlocked) {
+    static void unlock(Activity a, Runnable onUnlocked) {
+        unlock(a, onUnlocked, null);
+    }
+
+    /** Same, and runs onCancel if the dialog closes in any way without unlocking. */
+    static void unlock(final Activity a, final Runnable onUnlocked, Runnable onCancel) {
         if (!Password.isSet(a)) {
-            setNew(a, R.string.pw_title_set, onUnlocked);
+            setNew(a, R.string.pw_title_set, onUnlocked, onCancel);
             return;
         }
         final EditText pw = passwordField(a, R.string.pw_hint);
@@ -61,10 +66,14 @@ final class PasswordDialogs {
                 return true;
             }
         });
-        showKeepingOpen(d, submit);
+        showKeepingOpen(d, submit, onCancel);
     }
 
-    static void setNew(final Activity a, int title, final Runnable onSaved) {
+    static void setNew(Activity a, int title, Runnable onSaved) {
+        setNew(a, title, onSaved, null);
+    }
+
+    static void setNew(final Activity a, int title, final Runnable onSaved, Runnable onCancel) {
         final EditText pw = passwordField(a, R.string.pw_hint);
         final EditText confirm = passwordField(a, R.string.pw_hint_confirm);
         final AlertDialog d = new AlertDialog.Builder(a)
@@ -87,7 +96,7 @@ final class PasswordDialogs {
                 Toast.makeText(a, R.string.pw_saved, Toast.LENGTH_SHORT).show();
                 d.dismiss();
             }
-        });
+        }, onCancel);
     }
 
     // no setSingleLine here, it replaces the password dots with plain text
@@ -123,7 +132,7 @@ final class PasswordDialogs {
     }
 
     /** Shows the dialog with an OK button that only closes when the action does. */
-    private static void showKeepingOpen(final AlertDialog d, final Runnable onOk) {
+    private static void showKeepingOpen(final AlertDialog d, final Runnable onOk, final Runnable onCancel) {
         d.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override public void onShow(DialogInterface di) {
                 d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
@@ -131,6 +140,12 @@ final class PasswordDialogs {
                 });
             }
         });
+        // some ROMs dismiss on Back without cancelling, so any close while still locked counts
+        if (onCancel != null) {
+            d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override public void onDismiss(DialogInterface di) { if (!unlocked) onCancel.run(); }
+            });
+        }
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         d.show();
     }
